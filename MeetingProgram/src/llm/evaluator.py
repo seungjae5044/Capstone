@@ -13,8 +13,8 @@ import time
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 
-from .model_loader import get_global_model_loader
-from ..config.settings import GEMMA_SETTINGS, EVALUATION_SETTINGS
+from src.llm.model_loader import get_global_model_loader
+from src.config.settings import GEMMA_SETTINGS, EVALUATION_SETTINGS
 
 logger = logging.getLogger(__name__)
 

@@ -110,8 +110,23 @@ class MeetingApp:
             )
 
             # LLM 처리 (Gemma 기반)
-            self.evaluator = GemmaEvaluator()
-            self.summarizer = GemmaSummarizer()
+            try:
+                self.logger.info("GemmaEvaluator 초기화 중...")
+                self.evaluator = GemmaEvaluator()
+                self.logger.info("✅ GemmaEvaluator 초기화 완료")
+            except Exception as e:
+                self.logger.error(f"GemmaEvaluator 초기화 실패: {e}")
+                self.logger.warning("LLM 평가 기능을 사용할 수 없습니다.")
+                self.evaluator = None
+
+            try:
+                self.logger.info("GemmaSummarizer 초기화 중...")
+                self.summarizer = GemmaSummarizer()
+                self.logger.info("✅ GemmaSummarizer 초기화 완료")
+            except Exception as e:
+                self.logger.error(f"GemmaSummarizer 초기화 실패: {e}")
+                self.logger.warning("요약 기능을 사용할 수 없습니다.")
+                self.summarizer = None
 
             self.logger.info("모든 컴포넌트 초기화 완료")
 
@@ -155,15 +170,29 @@ class MeetingApp:
 
                             if text.strip():
                                 # 평가
-                                evaluation = self.evaluator.evaluate(
-                                    text=text,
-                                    speaker_id=segment['speaker_id'],
-                                    topic=self.state.topic
-                                )
+                                if self.evaluator is None:
+                                    self.logger.warning("LLM 평가기가 초기화되지 않았습니다. 기본값 사용")
+                                    from datetime import datetime
+                                    from .llm.evaluator import EvaluationResult
+                                    evaluation = EvaluationResult(
+                                        text=text,
+                                        speaker_id=segment['speaker_id'],
+                                        topic_relevance=5.0,
+                                        novelty=5.0,
+                                        timestamp=datetime.now(),
+                                        contribution_ratio=0.0
+                                    )
+                                else:
+                                    evaluation = self.evaluator.evaluate(
+                                        text=text,
+                                        speaker_id=segment['speaker_id'],
+                                        topic=self.state.topic
+                                    )
 
                                 # 상태 업데이트
                                 self.state.evaluation_results.append(evaluation)
-                                self.state.speaker_stats = self.evaluator.get_speaker_stats()
+                                if self.evaluator:
+                                    self.state.speaker_stats = self.evaluator.get_speaker_stats()
 
                                 # UI 업데이트 (비동기로)
                                 asyncio.run_coroutine_threadsafe(
@@ -328,6 +357,10 @@ class MeetingApp:
 
         try:
             # 요약 생성
+            if self.summarizer is None:
+                await self.ui.show_message("요약기가 초기화되지 않았습니다.")
+                return
+
             summary = self.summarizer.summarize_meeting(
                 topic=self.state.topic,
                 num_participants=self.state.num_participants,
@@ -355,6 +388,10 @@ class MeetingApp:
             return
 
         # 통계 계산
+        if self.evaluator is None:
+            await self.ui.show_message("평가기가 초기화되지 않아 통계를 표시할 수 없습니다.")
+            return
+
         speaker_stats = self.evaluator.get_speaker_stats()
         performance_stats = self.evaluator.get_performance_stats()
 
@@ -434,6 +471,10 @@ class MeetingApp:
         except Exception as e:
             self.logger.error(f"리소스 정리 중 오류: {e}")
 
-if __name__ == "__main__":
+def main():
+    """메인 함수"""
     app = MeetingApp()
-    asyncio.run(app.run()) 
+    asyncio.run(app.run())
+
+if __name__ == "__main__":
+    main() 

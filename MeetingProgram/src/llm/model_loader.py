@@ -10,7 +10,7 @@ import gc
 import psutil
 from pathlib import Path
 
-from ..config.settings import GEMMA_SETTINGS, ENV_SETTINGS, DEVICE
+from src.config.settings import GEMMA_SETTINGS, ENV_SETTINGS, DEVICE
 
 logger = logging.getLogger(__name__)
 

@@ -9,11 +9,11 @@ from typing import Dict, Optional, Any
 import uuid
 from dataclasses import dataclass, asdict
 
-from ..audio.audio_processor import AudioProcessor
-from ..stt.whisper_processor import get_global_whisper_processor
-from ..stt.diart_processor import get_global_diart_processor
-from ..llm.evaluator import get_global_evaluator
-from ..api.web_app import broadcast_transcription, broadcast_evaluation, broadcast_stats_update
+from src.audio.audio_processor import AudioProcessor
+from src.stt.whisper_processor import get_global_whisper_processor
+from src.stt.diart_processor import get_global_diart_processor
+from src.llm.evaluator import get_global_evaluator
+from src.api.web_app import broadcast_transcription, broadcast_evaluation, broadcast_stats_update
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +155,7 @@ class SessionManager:
     async def _process_audio_file(self, file_path: str):
         """오디오 파일 처리"""
         try:
-            from ..audio.audio_processor import FileAudioProcessor
+            from src.audio.audio_processor import FileAudioProcessor
             file_processor = FileAudioProcessor()
 
             # 파일을 청크 단위로 처리

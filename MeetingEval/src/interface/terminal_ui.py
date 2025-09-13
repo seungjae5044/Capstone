@@ -41,7 +41,73 @@ class TerminalUI:
         if self.app and self.app.state.is_active:
             self.app.stop()
         sys.exit(0)
-    
+
+    # app.py에서 필요한 비동기 메서드들
+    async def get_command(self) -> str:
+        """명령어 입력받기"""
+        try:
+            command = await asyncio.get_event_loop().run_in_executor(
+                None,
+                lambda: Prompt.ask("\n명령어를 입력하세요", choices=[
+                    "start_realtime", "stop_realtime", "process_file",
+                    "summary", "stats", "exit"
+                ])
+            )
+            return command
+        except KeyboardInterrupt:
+            return "exit"
+
+    async def show_error(self, error_msg: str) -> None:
+        """오류 메시지 표시"""
+        self.console.print(f"\n[red]❌ 오류: {error_msg}[/red]")
+
+    async def get_topic(self) -> str:
+        """회의 주제 입력받기"""
+        topic = await asyncio.get_event_loop().run_in_executor(
+            None, lambda: Prompt.ask("회의 주제를 입력하세요")
+        )
+        return topic
+
+    async def get_num_participants(self) -> int:
+        """참가자 수 입력받기"""
+        while True:
+            try:
+                num_str = await asyncio.get_event_loop().run_in_executor(
+                    None, lambda: Prompt.ask("참가자 수를 입력하세요")
+                )
+                num = int(num_str)
+                if num > 0:
+                    return num
+                self.console.print("[red]참가자 수는 1명 이상이어야 합니다.[/red]")
+            except ValueError:
+                self.console.print("[red]올바른 숫자를 입력해주세요.[/red]")
+
+    async def get_audio_file(self) -> Optional[str]:
+        """오디오 파일 경로 입력받기"""
+        file_path = await asyncio.get_event_loop().run_in_executor(
+            None, lambda: Prompt.ask("오디오 파일 경로를 입력하세요 (취소: 빈 칸)")
+        )
+        return file_path.strip() if file_path.strip() else None
+
+    async def show_message(self, message: str) -> None:
+        """일반 메시지 표시"""
+        self.console.print(f"\n[blue]{message}[/blue]")
+
+    async def update_realtime_display(self, evaluation) -> None:
+        """실시간 평가 결과 표시"""
+        self.console.print(f"\n[green]평가 완료: {evaluation.text[:50]}...[/green]")
+
+    async def show_stats(self, stats) -> None:
+        """통계 정보 표시"""
+        self.console.print("\n[bold cyan]📊 회의 통계[/bold cyan]")
+        self.console.print("통계 표시 기능 준비 중...")
+
+    async def show_summary(self, summary) -> None:
+        """요약 결과 표시"""
+        self.console.print("\n[bold cyan]📝 회의 요약[/bold cyan]")
+        if hasattr(summary, 'summary'):
+            self.console.print(f"\n요약: {summary.summary}")
+
     def _print_welcome(self):
         """환영 메시지 출력"""
         welcome_text = """

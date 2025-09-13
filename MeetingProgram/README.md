@@ -49,29 +49,34 @@ pip install -e .
 
 ## 🎮 사용 방법
 
-### 웹 인터페이스 모드 (권장)
+### 1. 시스템 테스트 (처음 실행 시 권장)
 
 ```bash
-# 웹 서버 시작
-python -m src.core.app run
+cd MeetingProgram
+python test.py
+```
 
-# 또는 커스텀 설정으로
-python -m src.core.app run --host 0.0.0.0 --port 8080 --debug
+### 2. 웹 인터페이스 모드 (메인 실행)
+
+```bash
+# 간단한 실행
+python start.py
+
+# 또는 직접 실행
+cd MeetingProgram
+python -c "import sys; sys.path.append('.'); from src.core.app import MeetingProgramApp; import asyncio; asyncio.run(MeetingProgramApp().run())"
 ```
 
 브라우저에서 `http://localhost:8000` 접속
 
-### CLI 모드
+### 3. 대안 실행 방법들
 
 ```bash
-# 시스템 정보 확인
-python -m src.core.app info
+# 환경 변수 설정 후 실행
+PYTHONPATH=/Users/seungjaejeon/workspace/캡스톤/MeetingProgram python start.py
 
-# 시스템 테스트
-python -m src.core.app test
-
-# 오디오 파일 처리
-python -m src.core.app process-file audio.wav --topic "프로젝트 회의" --output report.json
+# 또는 sys.path 사용
+python -c "import sys, os; sys.path.insert(0, os.getcwd()); exec(open('start.py').read())"
 ```
 
 ### Python API

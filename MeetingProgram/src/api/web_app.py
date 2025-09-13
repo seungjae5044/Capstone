@@ -14,9 +14,9 @@ import asyncio
 from datetime import datetime
 import uuid
 
-from ..config.settings import WEB_SETTINGS
-from ..llm.evaluator import get_global_evaluator
-from ..core.session_manager import SessionManager
+from src.config.settings import WEB_SETTINGS
+from src.llm.evaluator import get_global_evaluator
+from src.core.session_manager import SessionManager
 
 logger = logging.getLogger(__name__)
 

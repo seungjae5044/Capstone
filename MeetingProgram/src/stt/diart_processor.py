@@ -24,7 +24,7 @@ except ImportError as e:
     logger.warning(f"Diart를 import할 수 없습니다: {e}")
     DIART_AVAILABLE = False
 
-from ..config.settings import DIART_SETTINGS, DEVICE, ENV_SETTINGS
+from src.config.settings import DIART_SETTINGS, DEVICE, ENV_SETTINGS
 
 logger = logging.getLogger(__name__)
 

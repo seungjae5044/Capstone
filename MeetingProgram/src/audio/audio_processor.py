@@ -16,7 +16,7 @@ from pydub import AudioSegment
 import tempfile
 import asyncio
 
-from ..config.settings import AUDIO_SETTINGS
+from src.config.settings import AUDIO_SETTINGS
 
 logger = logging.getLogger(__name__)
 

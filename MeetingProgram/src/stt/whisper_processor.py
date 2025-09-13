@@ -12,7 +12,7 @@ import wave
 from pathlib import Path
 import time
 
-from ..config.settings import WHISPER_SETTINGS, DEVICE, ENV_SETTINGS
+from src.config.settings import WHISPER_SETTINGS, DEVICE, ENV_SETTINGS
 
 logger = logging.getLogger(__name__)
 

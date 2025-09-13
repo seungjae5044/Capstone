@@ -16,9 +16,9 @@ from datetime import datetime
 sys.path.append(str(Path(__file__).parent.parent))
 
 from config.settings import WEB_SETTINGS, validate_settings, create_directories
-from api.web_app import app
-from core.session_manager import SessionManager
-from llm.model_loader import get_global_model_loader
+from src.api.web_app import app
+from src.core.session_manager import SessionManager
+from src.llm.model_loader import get_global_model_loader
 
 # 로깅 설정
 logging.basicConfig(
@@ -219,7 +219,7 @@ def process_file(audio_file: str, topic: str, output: Optional[str]):
                 await asyncio.sleep(1)
 
             # 결과 내보내기
-            from llm.evaluator import get_global_evaluator
+            from src.llm.evaluator import get_global_evaluator
             evaluator = get_global_evaluator()
             results = evaluator.export_results()
 
@@ -267,7 +267,7 @@ def test():
 
             # 모델 테스트
             print("2. 모델 테스트...")
-            from llm.model_loader import get_global_model_loader
+            from src.llm.model_loader import get_global_model_loader
             loader = get_global_model_loader()
 
             if loader.is_loaded:
@@ -278,7 +278,7 @@ def test():
 
             # STT 테스트
             print("3. STT 테스트...")
-            from stt.whisper_processor import get_global_whisper_processor
+            from src.stt.whisper_processor import get_global_whisper_processor
             whisper = get_global_whisper_processor()
 
             if whisper.initialize():
@@ -288,7 +288,7 @@ def test():
 
             # 화자 분리 테스트
             print("4. 화자 분리 테스트...")
-            from stt.diart_processor import get_global_diart_processor
+            from src.stt.diart_processor import get_global_diart_processor
             diart = get_global_diart_processor()
 
             if diart.initialize():
@@ -312,7 +312,7 @@ def test():
 @cli.command()
 def info():
     """시스템 정보"""
-    from config.settings import DEVICE, GEMMA_SETTINGS, WHISPER_SETTINGS, DIART_SETTINGS
+    from src.config.settings import DEVICE, GEMMA_SETTINGS, WHISPER_SETTINGS, DIART_SETTINGS
     import torch
     import psutil
 

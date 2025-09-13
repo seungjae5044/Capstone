@@ -30,7 +30,7 @@ AUDIO_SETTINGS: Dict[str, Any] = {
 # Whisper 설정
 WHISPER_SETTINGS: Dict[str, Any] = {
     "model_size": "base",  # 모델 크기 (tiny, base, small, medium, large)
-    "device": "mps" if torch.backends.mps.is_available() else "cpu",  # 디바이스 (MPS 우선, 없으면 CPU)
+    "device": "cpu",  # 디바이스 (CPU로 고정)
     "compute_type": "float32",  # 계산 타입 (float16, float32)
     "language": "ko",  # 언어
     "beam_size": 5,  # 빔 서치 크기
@@ -62,7 +62,7 @@ DIART_SETTINGS: Dict[str, Any] = {
 # LLM 설정 (Gemma-3-270M)
 LLM_SETTINGS: Dict[str, Any] = {
     "model_name": "google/gemma-3-270m",  # 모델 이름
-    "device": "mps" if torch.backends.mps.is_available() else "cpu",  # 디바이스 (MPS 우선, 없으면 CPU)
+    "device": "cpu",  # 디바이스 (CPU로 고정)
     "torch_dtype": "float16",  # 메모리 절약을 위한 데이터 타입
     "max_new_tokens": 200,  # 최대 생성 토큰 수 (평가용)
     "max_summary_tokens": 500,  # 요약용 최대 토큰 수
