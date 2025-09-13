@@ -1,0 +1,41 @@
+# Core dependencies
+numpy>=1.24.0,<2.0.0
+torch==1.13.1
+torchaudio==0.13.1
+sounddevice>=0.4.6
+faster-whisper>=0.9.0
+pyannote.audio>=3.1.1
+
+# LLM and Local Model
+transformers>=4.36.0
+accelerate>=0.25.0
+bitsandbytes==0.41.1
+sentencepiece>=0.1.99
+protobuf>=4.25.1
+
+# LLM and API
+openai>=1.0.0
+
+# Web interface
+fastapi>=0.100.0
+uvicorn>=0.23.0
+websockets>=11.0.0
+jinja2>=3.1.0
+aiofiles>=23.0.0
+python-multipart>=0.0.6
+
+# Utilities
+rich>=13.0.0
+rx>=3.2.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+pytest>=7.4.0
+black>=23.0.0
+isort>=5.12.0
+flake8>=6.1.0
+
+# Apple Silicon optimization
+coremltools>=7.0
+
+# Development tools
+mypy>=1.0.0 

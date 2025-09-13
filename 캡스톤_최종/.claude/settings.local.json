@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(conda:*)",
+      "Bash(source:*)",
+      "Bash(ls:*)",
+      "Bash(mkdir:*)",
+      "Bash(pip install:*)",
+      "Bash(python:*)",
+      "Bash(PYTHONPATH=/Users/seungjaejeon/무제\\ 폴더/project python /Users/seungjaejeon/무제\\ 폴더/project/quick_test.py)",
+      "Bash(chmod:*)",
+      "Bash(\"/Users/seungjaejeon/무제 폴더/project/start_interface.sh\")",
+      "Bash(\"/Users/seungjaejeon/무제 폴더/project/start_diart.sh\")",
+      "Bash(timeout:*)",
+      "Bash(brew install:*)",
+      "Bash(brew services start:*)",
+      "Bash(__conda_exe env list)",
+      "Bash(PYTHONPATH=\"/Users/seungjaejeon/무제 폴더/project\" python \"/Users/seungjaejeon/무제 폴더/project/test_redis_communication.py\")",
+      "Bash(cp:*)",
+      "Bash(rm:*)",
+      "Bash(rg:*)"
+    ],
+    "deny": []
+  }
+}

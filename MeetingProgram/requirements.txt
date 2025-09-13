@@ -1,0 +1,57 @@
+# Google Gemma-3-270M LLM
+transformers>=4.49.0
+accelerate>=0.28.0
+sentencepiece>=0.1.99
+protobuf>=4.25.1
+
+# PyTorch (Apple Silicon MPS 지원)
+torch>=2.0.0
+torchaudio>=2.0.0
+
+# 오디오 처리
+sounddevice>=0.4.6
+librosa>=0.10.0
+pydub>=0.25.1
+numpy>=1.24.0,<2.0.0
+
+# 음성 인식 및 화자 분리
+faster-whisper>=1.0.0
+pyannote.audio>=3.1.1
+diart>=0.9.0
+
+# 웹 인터페이스
+fastapi>=0.100.0
+uvicorn[standard]>=0.23.0
+websockets>=11.0.0
+jinja2>=3.1.0
+python-multipart>=0.0.6
+aiofiles>=23.0.0
+
+# 비동기 처리
+aiohttp>=3.8.0
+
+# 유틸리티
+rich>=13.7.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+click>=8.1.0
+
+# 데이터 처리 및 시각화
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# 보고서 생성
+reportlab>=4.0.0
+Pillow>=10.0.0
+fpdf2>=2.7.0
+
+# 시스템 모니터링
+psutil>=5.9.0
+memory-profiler>=0.60.0
+
+# 개발 도구
+pytest>=7.4.0
+black>=23.0.0
+isort>=5.12.0
+flake8>=6.1.0

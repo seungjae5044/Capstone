@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/seungjaejeon/workspace/캡스톤/llm/project/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

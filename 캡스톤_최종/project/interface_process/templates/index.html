@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Meeting Evaluation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        .left-panel {
+            flex: 1;
+            padding: 20px;
+            border-right: 1px solid #eee;
+        }
+        
+        .right-panel {
+            flex: 2;
+            padding: 20px;
+        }
+        
+        .setup-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background: #5a6fd8;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .status.active {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .scores-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .participant-score {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .transcription-area {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+        
+        .transcription-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            background: white;
+            border-left: 3px solid #ddd;
+        }
+        
+        .speaker-0 { border-left-color: #ff6b6b; }
+        .speaker-1 { border-left-color: #4ecdc4; }
+        .speaker-2 { border-left-color: #45b7d1; }
+        .speaker-3 { border-left-color: #f7d794; }
+        .speaker-4 { border-left-color: #c44569; }
+        .speaker-5 { border-left-color: #26de81; }
+        
+        .speaker-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .scores {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .charts-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .chart-container {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        canvas {
+            max-height: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Real-time Meeting Evaluation</h1>
+            <p>AI-powered meeting analysis with speaker diarization</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="setup-form">
+                    <h3>Meeting Setup</h3>
+                    <div class="form-group">
+                        <label for="meetingTopic">Meeting Topic:</label>
+                        <textarea id="meetingTopic" rows="3" placeholder="Enter the meeting topic or agenda..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="participants">Participants (comma-separated):</label>
+                        <input type="text" id="participants" placeholder="John Doe, Jane Smith, Bob Johnson">
+                    </div>
+                    <button onclick="startMeeting()" id="startBtn">Start Meeting</button>
+                    <button onclick="endMeeting()" id="endBtn" disabled>End Meeting</button>
+                </div>
+                
+                <div id="meetingStatus" class="status inactive">
+                    Meeting Status: Inactive
+                </div>
+                
+                <div class="scores-panel">
+                    <h3>📊 Live Scores</h3>
+                    <div id="scoresContainer">
+                        <p>Start a meeting to see live scores...</p>
+                    </div>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart-container">
+                        <canvas id="scoresChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-panel">
+                <h3>🗣️ Live Transcription</h3>
+                <div id="transcriptionArea" class="transcription-area">
+                    <p>Start a meeting to see live transcriptions...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let meetingActive = false;
+        let scoresChart = null;
+        
+        // Initialize charts
+        function initializeCharts() {
+            const ctx = document.getElementById('scoresChart').getContext('2d');
+            scoresChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Topic Relevance', 'Novelty', 'Contribution'],
+                    datasets: []
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 10
+                        }
+                    }
+                }
+            });
+        }
+        
+        function startMeeting() {
+            const topic = document.getElementById('meetingTopic').value.trim();
+            const participantsText = document.getElementById('participants').value.trim();
+            
+            if (!topic || !participantsText) {
+                alert('Please enter meeting topic and participants');
+                return;
+            }
+            
+            const participants = participantsText.split(',').map(p => p.trim()).filter(p => p);
+            
+            fetch('/api/start_meeting', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ topic, participants })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    meetingActive = true;
+                    updateUI();
+                } else {
+                    alert('Error starting meeting: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        }
+        
+        function endMeeting() {
+            fetch('/api/end_meeting', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    meetingActive = false;
+                    updateUI();
+                } else {
+                    alert('Error ending meeting: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        }
+        
+        function updateUI() {
+            const startBtn = document.getElementById('startBtn');
+            const endBtn = document.getElementById('endBtn');
+            const status = document.getElementById('meetingStatus');
+            
+            if (meetingActive) {
+                startBtn.disabled = true;
+                endBtn.disabled = false;
+                status.textContent = 'Meeting Status: Active';
+                status.className = 'status active';
+            } else {
+                startBtn.disabled = false;
+                endBtn.disabled = true;
+                status.textContent = 'Meeting Status: Inactive';
+                status.className = 'status inactive';
+            }
+        }
+        
+        function updateScores(scores) {
+            const container = document.getElementById('scoresContainer');
+            container.innerHTML = '';
+            
+            const datasets = [];
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f7d794', '#c44569', '#26de81'];
+            
+            Object.entries(scores).forEach(([speakerId, data], index) => {
+                const participantDiv = document.createElement('div');
+                participantDiv.className = 'participant-score';
+                participantDiv.innerHTML = `
+                    <h4>${speakerId}</h4>
+                    <div class="score-item">
+                        <span>Topic Relevance:</span>
+                        <span>${data.avg_topic_relevance}/10</span>
+                    </div>
+                    <div class="score-item">
+                        <span>Novelty:</span>
+                        <span>${data.avg_novelty}/10</span>
+                    </div>
+                    <div class="score-item">
+                        <span>Contribution:</span>
+                        <span>${data.contribution_percent}%</span>
+                    </div>
+                    <div class="score-item">
+                        <span>Sentences:</span>
+                        <span>${data.sentence_count}</span>
+                    </div>
+                `;
+                container.appendChild(participantDiv);
+                
+                // Add to chart dataset
+                datasets.push({
+                    label: speakerId,
+                    data: [
+                        data.avg_topic_relevance,
+                        data.avg_novelty,
+                        data.contribution_percent / 10 // Scale to 0-10
+                    ],
+                    backgroundColor: colors[index % colors.length] + '20',
+                    borderColor: colors[index % colors.length],
+                    borderWidth: 2
+                });
+            });
+            
+            // Update chart
+            if (scoresChart) {
+                scoresChart.data.datasets = datasets;
+                scoresChart.update();
+            }
+        }
+        
+        function addTranscription(data) {
+            const area = document.getElementById('transcriptionArea');
+            
+            if (area.children.length === 1 && area.children[0].tagName === 'P') {
+                area.innerHTML = '';
+            }
+            
+            const item = document.createElement('div');
+            item.className = `transcription-item ${data.speaker_id}`;
+            
+            const timestamp = new Date(data.timestamp * 1000).toLocaleTimeString();
+            item.innerHTML = `
+                <div class="speaker-label">${data.speaker_id} (${timestamp})</div>
+                <div>${data.text}</div>
+                <div class="scores">Topic: ${data.topic_score}/10 | Novelty: ${data.novelty_score}/10</div>
+            `;
+            
+            area.appendChild(item);
+            area.scrollTop = area.scrollHeight;
+        }
+        
+        // Socket event handlers
+        socket.on('connect', function() {
+            console.log('Connected to server');
+        });
+        
+        socket.on('meeting_started', function(data) {
+            console.log('Meeting started:', data);
+            meetingActive = true;
+            updateUI();
+            
+            const area = document.getElementById('transcriptionArea');
+            area.innerHTML = '<p><strong>Meeting started!</strong><br>Listening for speech...</p>';
+        });
+        
+        socket.on('meeting_ended', function(data) {
+            console.log('Meeting ended');
+            meetingActive = false;
+            updateUI();
+        });
+        
+        socket.on('new_evaluation', function(data) {
+            console.log('New evaluation:', data);
+            addTranscription(data);
+        });
+        
+        socket.on('scores_updated', function(scores) {
+            console.log('Scores updated:', scores);
+            updateScores(scores);
+        });
+        
+        socket.on('meeting_summary', function(summary) {
+            console.log('Meeting summary:', summary);
+            alert('Meeting ended! Summary generated. Check console for details.');
+        });
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            updateUI();
+        });
+    </script>
+</body>
+</html>

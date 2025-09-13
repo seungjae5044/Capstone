@@ -1,0 +1,24 @@
+# Base 환경용 requirements.txt
+# 메인 컨트롤러와 웹 인터페이스용
+
+fastapi>=0.100.0
+uvicorn>=0.23.0
+websockets>=11.0.0
+matplotlib>=3.7.0
+numpy>=1.24.0
+pandas>=2.0.0
+python-multipart>=0.0.6
+aiofiles>=23.0.0
+jinja2>=3.1.0
+rich>=13.0.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+
+# 보고서 생성용
+reportlab>=4.0.0
+Pillow>=10.0.0
+
+# 유틸리티
+pathlib
+typing-extensions
+dataclasses; python_version<"3.7" 

@@ -1,0 +1,8 @@
+diart[inference]
+rich
+rx
+pyannote.core
+sounddevice
+numpy
+torch
+torchaudio

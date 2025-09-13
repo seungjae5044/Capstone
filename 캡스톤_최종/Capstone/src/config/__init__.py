@@ -1,0 +1,28 @@
+"""
+설정 패키지
+"""
+from .settings import (
+    AUDIO_SETTINGS,
+    WHISPER_SETTINGS,
+    DIART_SETTINGS,
+    LLM_SETTINGS,
+    WEB_SETTINGS,
+    STORAGE_SETTINGS,
+    ENV_SETTINGS,
+    BASE_DIR,
+    DATA_DIR,
+    OUTPUT_DIR,
+)
+
+__all__ = [
+    "AUDIO_SETTINGS",
+    "WHISPER_SETTINGS",
+    "DIART_SETTINGS",
+    "LLM_SETTINGS",
+    "WEB_SETTINGS",
+    "STORAGE_SETTINGS",
+    "ENV_SETTINGS",
+    "BASE_DIR",
+    "DATA_DIR",
+    "OUTPUT_DIR",
+] 

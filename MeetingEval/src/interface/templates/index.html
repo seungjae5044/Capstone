@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실시간 회의 평가 시스템</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(120deg, #84fab0 0%, #8fd3f4 100%);
+        }
+        .card {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        .speaker-card {
+            transition: all 0.3s ease;
+        }
+        .speaker-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .active-speaker {
+            border: 2px solid #10B981;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- 네비게이션 바 -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-comments text-white text-2xl mr-2"></i>
+                    <span class="text-white text-xl font-bold">실시간 회의 평가 시스템</span>
+                </div>
+                <div class="flex items-center">
+                    <span id="connection-status" class="text-white mr-4">
+                        <i class="fas fa-circle text-red-500"></i>
+                        <span class="ml-1">연결 중...</span>
+                    </span>
+                    <button id="theme-toggle" class="text-white hover:text-gray-200">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 회의 설정 -->
+        <div id="meeting-setup" class="card rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-2xl font-bold mb-4">회의 설정</h2>
+            <form id="meeting-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">회의 주제</label>
+                    <input type="text" id="topic" name="topic" required
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">참가자 수</label>
+                    <input type="number" id="num-participants" name="num_participants" min="1" required
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">출력 디렉토리 (선택사항)</label>
+                    <input type="text" id="output-dir" name="output_dir"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500">
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="start-meeting"
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        <i class="fas fa-play mr-2"></i>
+                        회의 시작
+                    </button>
+                    <button type="button" id="stop-meeting" disabled
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-stop mr-2"></i>
+                        회의 종료
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 실시간 모니터링 -->
+        <div id="meeting-monitor" class="hidden">
+            <!-- 회의 상태 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="card rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold mb-2">회의 정보</h3>
+                    <div class="space-y-2">
+                        <p><span class="font-medium">주제:</span> <span id="meeting-topic">-</span></p>
+                        <p><span class="font-medium">참가자 수:</span> <span id="meeting-participants">-</span></p>
+                        <p><span class="font-medium">시작 시간:</span> <span id="meeting-start-time">-</span></p>
+                        <p><span class="font-medium">경과 시간:</span> <span id="meeting-duration">00:00:00</span></p>
+                    </div>
+                </div>
+                <div class="card rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold mb-2">현재 상태</h3>
+                    <div class="space-y-2">
+                        <p><span class="font-medium">현재 화자:</span> <span id="current-speaker">-</span></p>
+                        <p><span class="font-medium">평가된 발언:</span> <span id="evaluation-count">0</span></p>
+                        <p><span class="font-medium">평균 주제 일치성:</span> <span id="avg-topic-relevance">-</span></p>
+                        <p><span class="font-medium">평균 신규성:</span> <span id="avg-novelty">-</span></p>
+                    </div>
+                </div>
+                <div class="card rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold mb-2">성능 지표</h3>
+                    <canvas id="performance-chart" class="w-full h-48"></canvas>
+                </div>
+            </div>
+
+            <!-- 화자별 통계 -->
+            <div class="card rounded-lg shadow-lg p-6 mb-8">
+                <h3 class="text-lg font-semibold mb-4">화자별 통계</h3>
+                <div id="speaker-stats" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- 화자 카드가 동적으로 추가됨 -->
+                </div>
+            </div>
+
+            <!-- 실시간 평가 결과 -->
+            <div class="card rounded-lg shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-4">실시간 평가 결과</h3>
+                <div id="evaluation-results" class="space-y-4 max-h-96 overflow-y-auto">
+                    <!-- 평가 결과가 동적으로 추가됨 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 회의 요약 -->
+        <div id="meeting-summary" class="hidden">
+            <div class="card rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold mb-4">회의 요약</h2>
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">전체 요약</h3>
+                        <p id="summary-text" class="text-gray-700"></p>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">주요 논의 사항</h3>
+                        <ul id="key-points" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">실행 항목</h3>
+                        <ul id="action-items" class="list-disc list-inside space-y-2 text-gray-700"></ul>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-2">화자별 요약</h3>
+                        <div id="speaker-summaries" class="space-y-4">
+                            <!-- 화자별 요약이 동적으로 추가됨 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 알림 -->
+    <div id="toast" class="fixed bottom-4 right-4 transform transition-transform duration-300 translate-y-full">
+        <div class="bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg">
+            <p id="toast-message"></p>
+        </div>
+    </div>
+
+    <!-- 스크립트 -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html> 

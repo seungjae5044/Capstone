@@ -1,0 +1,79 @@
+name: meetingprogram
+channels:
+  - conda-forge
+  - pytorch
+  - defaults
+dependencies:
+  # Python 버전
+  - python=3.11
+
+  # 시스템 의존성 (오디오 처리)
+  - portaudio=19.6.*
+  - pysoundfile=0.12.*
+  - ffmpeg>=6.0
+
+  # 기본 과학 계산
+  - numpy>=1.24.0,<2.0.0
+  - scipy>=1.10.0
+
+  # 머신러닝 프레임워크
+  - pytorch>=2.0.0
+  - torchvision>=0.15.0
+  - torchaudio>=2.0.0
+
+  # pip 의존성
+  - pip
+  - pip:
+    # Google Gemma-3-270M LLM
+    - transformers>=4.49.0
+    - accelerate>=0.28.0
+    - sentencepiece>=0.1.99
+    - protobuf>=4.25.1
+
+    # 오디오 처리
+    - sounddevice>=0.4.6
+    - librosa>=0.10.0
+    - pydub>=0.25.1
+
+    # 음성 인식 및 화자 분리
+    - faster-whisper>=1.0.0
+    - pyannote.audio>=3.1.1
+    - diart>=0.9.0
+
+    # 웹 인터페이스
+    - fastapi>=0.100.0
+    - uvicorn[standard]>=0.23.0
+    - websockets>=11.0.0
+    - jinja2>=3.1.0
+    - python-multipart>=0.0.6
+    - aiofiles>=23.0.0
+
+    # 비동기 처리
+    - asyncio
+    - aiohttp>=3.8.0
+
+    # 유틸리티
+    - rich>=13.7.0
+    - python-dotenv>=1.0.0
+    - pydantic>=2.0.0
+    - click>=8.1.0
+
+    # 데이터 처리
+    - pandas>=2.0.0
+    - matplotlib>=3.7.0
+    - seaborn>=0.12.0
+
+    # 보고서 생성
+    - reportlab>=4.0.0
+    - Pillow>=10.0.0
+    - fpdf2>=2.7.0
+
+    # 개발 도구
+    - pytest>=7.4.0
+    - black>=23.0.0
+    - isort>=5.12.0
+    - flake8>=6.1.0
+
+    # 모니터링
+    - psutil>=5.9.0
+    - memory-profiler>=0.60.0

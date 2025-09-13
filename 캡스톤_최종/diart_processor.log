@@ -1,0 +1,53 @@
+🎤 Starting Diart STT + Speaker Diarization...
+✅ Activated diart environment
+🚀 Starting unified diart...
+/Users/seungjaejeon/anaconda3/envs/diart/lib/python3.10/site-packages/diart/audio.py:8: UserWarning: torchaudio._backend.set_audio_backend has been deprecated. With dispatcher enabled, this function is no-op. You can remove the function call.
+  torchaudio.set_audio_backend("soundfile")
+Lightning automatically upgraded your loaded checkpoint from v1.5.4 to v2.5.1.post0. To apply the upgrade to your files permanently, run `python -m pytorch_lightning.utilities.upgrade_checkpoint ../../.cache/torch/pyannote/models--pyannote--segmentation/snapshots/660b9e20307a2b0cdb400d0f80aadc04a701fc54/pytorch_model.bin`
+/Users/seungjaejeon/anaconda3/envs/diart/lib/python3.10/site-packages/pytorch_lightning/utilities/migration/migration.py:208: You have multiple `ModelCheckpoint` callback states in this checkpoint, but we found state keys that would end up colliding with each other after an upgrade, which means we can't differentiate which of your checkpoint callbacks needs which states. At least one of your `ModelCheckpoint` callbacks will not be able to reload the state.
+Lightning automatically upgraded your loaded checkpoint from v1.2.7 to v2.5.1.post0. To apply the upgrade to your files permanently, run `python -m pytorch_lightning.utilities.upgrade_checkpoint ../../.cache/torch/pyannote/models--pyannote--embedding/snapshots/4db4899737a38b2d618bbd74350915aa10293cb2/pytorch_model.bin`
+/Users/seungjaejeon/anaconda3/envs/diart/lib/python3.10/site-packages/pyannote/audio/core/model.py:692: UserWarning: Model has been trained with a task-dependent loss function. Set 'strict' to False to load the model without its loss function and prevent this warning from appearing. 
+  warnings.warn(msg)
+Lightning automatically upgraded your loaded checkpoint from v1.2.7 to v2.5.1.post0. To apply the upgrade to your files permanently, run `python -m pytorch_lightning.utilities.upgrade_checkpoint ../../.cache/torch/pyannote/models--pyannote--embedding/snapshots/4db4899737a38b2d618bbd74350915aa10293cb2/pytorch_model.bin`
+/Users/seungjaejeon/anaconda3/envs/diart/lib/python3.10/site-packages/pytorch_lightning/core/saving.py:195: Found keys that are not in the model state dict but in the checkpoint: ['loss_func.W']
+[H[2J[3J✅ Redis 연결 성공
+🎤 마이크 모드로 시작합니다...
+📊 설정: 모델=small, 화자수=자동
+🎤 자동 선택된 마이크: MacBook Air 마이크
+🤖 Whisper 모델 로딩 중... (small on cpu)
+✅ Whisper 모델 로드 완료
+[DEBUG] 화자 분리 초기화 중... (화자 수: None)
+Model was trained with pyannote.audio 0.0.1, yours is 3.3.2. Bad things might happen unless you revert pyannote.audio to 0.x.
+Model was trained with torch 1.10.0+cu102, yours is 2.7.0. Bad things might happen unless you revert torch to 1.x.
+Model was trained with pyannote.audio 0.0.1, yours is 3.3.2. Bad things might happen unless you revert pyannote.audio to 0.x.
+Model was trained with torch 1.8.1+cu102, yours is 2.7.0. Bad things might happen unless you revert torch to 1.x.
+Model was trained with pyannote.audio 0.0.1, yours is 3.3.2. Bad things might happen unless you revert pyannote.audio to 0.x.
+Model was trained with torch 1.8.1+cu102, yours is 2.7.0. Bad things might happen unless you revert torch to 1.x.
+🎤 마이크 준비 완료 (장치 0 (MacBook Air 마이크), 16000Hz)
+[1m============================================================[0m
+[1m🎤 통합 Diart 화자 분리 시스템[0m
+[1m============================================================[0m
+📍 입력 모드: [1m실시간 마이크[0m
+🤖 Whisper 모델: [1msmall[0m
+👥 화자 수: [1mAuto[0m
+⏰ 시작 시간: [1m07:49:35[0m
+[2m💡 종료하려면 Ctrl+C 를 누르세요[0m
+============================================================
+
+✅ 회의 시작 메시지 전송
+[DEBUG] 파이프라인 시작
+
+[1m🛑 종료 시그널 감지...[0m
+✅ 회의 종료 메시지 전송
+✅ 회의 종료 메시지 전송
+
+
+[2m============================================================[0m
+[1m📊 처리 완료[0m
+⏱️  총 시간: 13.8초
+👥 발견된 화자: 0명
+📝 텍스트 세그먼트: 0개
+[2m============================================================[0m
+
+💾 결과를 저장하시겠습니까? (y/N): 
+[1m🎉 처리가 완료되었습니다![0m

@@ -1,0 +1,24 @@
+name: diart
+channels:
+  - conda-forge
+  - pytorch
+  - defaults
+dependencies:
+  - python=3.10
+  - portaudio=19.6.*
+  - pysoundfile=0.12.*
+  - ffmpeg[version='<4.4']
+  - numpy>=1.24.0,<2.0.0
+  - pytorch=1.10.0
+  - torchaudio=0.10.0
+  - pip
+  - pip:
+    - git+https://github.com/juanmc2005/diart.git
+    - faster-whisper>=0.9.0
+    - pyannote.audio==0.0.1
+    - librosa
+    - pytorch-lightning==1.5.4
+    - rich>=13.0.0
+    - rx>=3.2.0
+    - python-dotenv>=1.0.0
+    - pydantic>=2.0.0 
